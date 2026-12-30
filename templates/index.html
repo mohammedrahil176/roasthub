@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoastHub — AI GitHub Profile Roaster</title>
+  <meta
+    name="description"
+    content="RoastHub analyzes any public GitHub profile with Gemini 2.5 Flash, delivers a custom AI developer roast, calculates your Aura Score, and exports a shareable neon card."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script
+    src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
+    defer
+  ></script>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-orb orb-blue"></div>
+    <div class="ambient-orb orb-purple"></div>
+  </div>
+
+  <main class="app-shell">
+    <header class="hero">
+      <div class="brand-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>AI GITHUB ROASTER &bull; GEMINI 2.5 FLASH</span>
+      </div>
+      <h1 class="hero-title">
+        Roast<span class="gradient-text">Hub</span>
+      </h1>
+      <p class="hero-subtitle">
+        Drop any public GitHub handle, pick your roast heat level, and expose your repos, bio, and star ratio to ruthless AI judgment.
+      </p>
+    </header>
+
+    <section class="glass-panel control-panel" aria-label="GitHub profile roast generator">
+      <form id="roast-form" novalidate>
+        <div class="search-row">
+          <label for="username-input" class="sr-only">GitHub username</label>
+          <div class="input-wrapper">
+            <span class="github-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path
+                  d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.64 3.01 8.58 7.18 9.97.52.1.71-.23.71-.5 0-.25-.01-1.08-.01-1.96-2.92.64-3.54-1.24-3.54-1.24-.48-1.22-1.17-1.54-1.17-1.54-.95-.65.07-.64.07-.64 1.06.07 1.61 1.08 1.61 1.08.94 1.6 2.46 1.14 3.06.87.09-.68.37-1.14.67-1.4-2.33-.26-4.78-1.17-4.78-5.18 0-1.15.41-2.08 1.08-2.82-.11-.26-.47-1.33.1-2.78 0 0 .88-.28 2.89 1.08a10.02 10.02 0 0 1 5.26 0c2.01-1.36 2.89-1.08 2.89-1.08.57 1.45.21 2.52.1 2.78.67.74 1.08 1.67 1.08 2.82 0 4.02-2.46 4.91-4.8 5.17.38.32.72.97.72 1.96 0 1.42-.01 2.56-.01 2.91 0 .28.19.61.72.5A10.51 10.51 0 0 0 22.5 12c0-5.8-4.7-10.5-10.5-10.5Z"
+                />
+              </svg>
+            </span>
+            <span class="at-prefix" aria-hidden="true">@</span>
+            <input
+              id="username-input"
+              name="username"
+              type="text"
+              placeholder="Enter GitHub username (e.g. torvalds)"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="40"
+              required
+            />
+            <button
+              type="button"
+              id="clear-input-btn"
+              class="clear-btn hidden"
+              aria-label="Clear username"
+              title="Clear username"
+            >
+              &times;
+            </button>
+          </div>
+
+          <button type="submit" id="roast-btn" class="roast-btn">
+            <span class="btn-content">
+              <span class="btn-flame" aria-hidden="true">&#128293;</span>
+              <span class="btn-label">Roast Me</span>
+            </span>
+            <span class="btn-loader hidden" aria-hidden="true">
+              <span class="spinner"></span>
+              <span>Roasting...</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="controls-footer">
+          <div class="intensity-group" role="radiogroup" aria-label="Roast intensity level">
+            <span class="intensity-heading">Intensity:</span>
+            <div class="intensity-pills">
+              <button
+                type="button"
+                class="intensity-pill"
+                data-intensity="mild"
+                role="radio"
+                aria-checked="false"
+              >
+                <span aria-hidden="true">&#129482;</span> Mild
+              </button>
+              <button
+                type="button"
+                class="intensity-pill active"
+                data-intensity="spicy"
+                role="radio"
+                aria-checked="true"
+              >
+                <span aria-hidden="true">&#127798;&#65039;</span> Spicy
+              </button>
+              <button
+                type="button"
+                class="intensity-pill"
+                data-intensity="brutal"
+                role="radio"
+                aria-checked="false"
+              >
+                <span aria-hidden="true">&#128128;</span> Brutal
+              </button>
+            </div>
+          </div>
+
+          <div class="sample-handles" aria-label="Example GitHub usernames">
+            <span class="sample-label">Try:</span>
+            <button type="button" class="sample-chip" data-sample="torvalds">torvalds</button>
+            <button type="button" class="sample-chip" data-sample="gaearon">gaearon</button>
+            <button type="button" class="sample-chip" data-sample="octocat">octocat</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="error-banner" class="error-banner hidden" role="alert">
+        <div class="error-icon" aria-hidden="true">!</div>
+        <p id="error-message" class="error-text"></p>
+        <button
+          type="button"
+          id="dismiss-error-btn"
+          class="dismiss-error-btn"
+          aria-label="Dismiss error"
+        >
+          &times;
+        </button>
+      </div>
+    </section>
+
+    <section id="loading-panel" class="glass-panel loading-panel hidden" aria-live="polite">
+      <div class="scanner-bar" aria-hidden="true"></div>
+      <div class="loading-core">
+        <div class="neon-ring" aria-hidden="true"></div>
+        <p id="loading-status" class="loading-status">Scanning public repositories...</p>
+        <p class="loading-subtext">Fetching GitHub telemetry &amp; firing up Gemini 2.5 Flash</p>
+      </div>
+    </section>
+
+    <section id="result-section" class="result-section hidden" aria-live="polite">
+      <div id="roast-card" class="roast-card">
+        <div class="card-glow card-glow-top" aria-hidden="true"></div>
+        <div class="card-glow card-glow-bottom" aria-hidden="true"></div>
+
+        <div class="card-inner">
+          <div class="card-topbar">
+            <span class="card-brand">ROASTHUB // AI VERDICT</span>
+            <span id="card-intensity-badge" class="card-intensity-badge">SPICY MODE</span>
+          </div>
+
+          <div class="profile-header">
+            <div class="avatar-frame">
+              <img
+                id="card-avatar"
+                class="card-avatar"
+                alt="GitHub profile avatar"
+                crossorigin="anonymous"
+              />
+            </div>
+
+            <div class="profile-meta">
+              <div class="name-row">
+                <h2 id="card-display-name" class="card-display-name">Developer</h2>
+                <a
+                  id="card-username-link"
+                  class="card-username"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @username
+                </a>
+              </div>
+              <div class="archetype-row">
+                <span id="card-archetype" class="archetype-badge">Developer Archetype</span>
+              </div>
+              <p id="card-bio" class="card-bio hidden"></p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Repos</span>
+              <span id="stat-repos" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Followers</span>
+              <span id="stat-followers" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Total Stars</span>
+              <span id="stat-stars" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Top Language</span>
+              <span id="stat-language" class="stat-value stat-lang">None</span>
+            </div>
+          </div>
+
+          <div class="roast-content-box">
+            <h3 id="card-headline" class="roast-headline">Roast Headline</h3>
+            <p id="card-roast" class="roast-body"></p>
+          </div>
+
+          <div class="aura-section">
+            <div class="aura-header">
+              <div class="aura-title-wrap">
+                <span class="aura-label">DEVELOPER AURA SCORE</span>
+                <span id="card-aura-tier" class="aura-tier">Certified Chaos</span>
+              </div>
+              <div class="aura-score-wrap">
+                <span id="card-aura-score" class="aura-score-num">0</span>
+                <span class="aura-score-max">/ 100</span>
+              </div>
+            </div>
+            <div class="aura-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="aura-progressbar">
+              <div id="aura-fill" class="aura-fill"></div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div id="card-languages-list" class="card-languages-list"></div>
+            <span class="card-watermark">roasthub.ai &bull; powered by gemini</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" id="download-btn" class="action-btn action-primary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span id="download-btn-text">Download PNG Card</span>
+        </button>
+
+        <button type="button" id="copy-btn" class="action-btn action-secondary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span>Copy Roast Text</span>
+        </button>
+
+        <button type="button" id="roast-another-btn" class="action-btn action-ghost">
+          <span>Roast Another</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toast-message">Copied!</span>
+  </div>
+</body>
+</html>
